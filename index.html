@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
+<script src="./albums.js"></script>
+<style>
+  body{ margin:0; background:#dff1fb; -webkit-font-smoothing:antialiased; }
+  a{ color:#0e8fbd; text-decoration:none; } a:hover{ color:#0b6f93; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @keyframes floaty{ 0%{ transform:translateY(0) } 50%{ transform:translateY(-14px) } 100%{ transform:translateY(0) } }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; } }
+  ::selection{ background:#8fdcf5; color:#0d2b36; }
+  input[type=range]{ accent-color:#3fc4ea; }
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb{ background:rgba(120,170,190,.45); border-radius:999px; }
+</style>
+</helmet>
+
+<div style="{{ rootStyle }}">
+
+  <div style="position:absolute; top:-120px; left:-80px; width:520px; height:520px; border-radius:50%; background:var(--blob1); pointer-events:none;"></div>
+  <div style="position:absolute; top:220px; right:-140px; width:460px; height:460px; border-radius:50%; background:var(--blob2); animation:floaty 11s ease-in-out infinite; pointer-events:none;"></div>
+  <div style="position:absolute; top:1100px; left:4%; width:190px; height:190px; border-radius:50%; background:var(--blob1); animation:floaty 8s ease-in-out infinite; pointer-events:none;"></div>
+  <sc-if value="{{ grain }}" hint-placeholder-val="{{ true }}">
+    <div style="position:fixed; inset:0; pointer-events:none; z-index:900; opacity:var(--grainop); mix-blend-mode:var(--grainmode); background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E&quot;);"></div>
+  </sc-if>
+
+  <nav style="position:sticky; top:0; z-index:120; padding:10px clamp(14px,4vw,28px); background:var(--navbg); backdrop-filter:blur(20px) saturate(1.5); border-bottom:1px solid var(--edge);">
+    <div style="max-width:1180px; margin:0 auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:9px; margin-right:auto;">
+        <span style="width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff, #3fc4ea 55%, #0d6f95 100%); box-shadow:inset 0 1px 1px rgba(255,255,255,.9), 0 0 10px rgba(63,196,234,.6); display:block;"></span>
+        <span style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:19px; color:var(--ink);">O Grande Catálogo</span>
+      </div>
+      <a href="#painel" style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim);">Painel</a>
+      <a href="#explorar" style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim);">Explorar</a>
+      <button onClick="{{ toggleTheme }}" style="display:flex; align-items:center; gap:8px; background:var(--gel); border:1px solid var(--edge); color:var(--ink); padding:7px 13px; border-radius:999px; cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:11px; box-shadow:inset 0 1px 0 var(--gloss);">{{ themeLabel }}</button>
+    </div>
+  </nav>
+
+  <header style="position:relative; padding:clamp(34px,6vw,64px) 0 40px;">
+    <div style="max-width:1180px; margin:0 auto; padding:0 clamp(16px,4vw,28px); display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:clamp(28px,5vw,56px); align-items:center;">
+      <div>
+        <div style="display:inline-flex; align-items:center; gap:9px; padding:6px 14px 6px 10px; border-radius:999px; background:var(--gel); border:1px solid var(--edge); box-shadow:0 6px 16px -8px rgba(6,40,55,.5), inset 0 1px 0 var(--gloss); font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent);">
+          <span style="width:9px; height:9px; border-radius:50%; background:linear-gradient(180deg,#8ce4ff,#0f96c6); box-shadow:inset 0 1px 1px rgba(255,255,255,.9), 0 0 8px rgba(23,163,212,.7); display:block;"></span>
+          Arquivo · Ranking histórico
+        </div>
+        <h1 style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:clamp(40px,7vw,76px); line-height:.98; letter-spacing:-.015em; margin:18px 0 18px; color:var(--ink); text-shadow:var(--hshadow);">
+          O grande<br><em style="font-style:normal; background:var(--accentgrad); -webkit-background-clip:text; background-clip:text; color:transparent;">catálogo</em> do disco.
+        </h1>
+        <p style="color:var(--dim); font-size:clamp(15px,2.4vw,17px); line-height:1.65; max-width:52ch; margin:0 0 24px;">Um recorte dos álbuns mais bem avaliados da história da música — nota, votos, reviews, gêneros e formato de cada lançamento, prontos para filtrar, cruzar e explorar.</p>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--faint); border-top:1px solid var(--edge); padding-top:14px; max-width:52ch; line-height:1.75;">FONTE · Lista extraída de uma planilha com o ranking dos maiores álbuns de todos os tempos. Gêneros, notas, contagem de votos/reviews e sinalizações de lançamento (ao vivo, arquivo, trilha sonora) conforme catalogado na fonte original.</div>
+      </div>
+      <div style="position:relative; display:flex; align-items:center; justify-content:center;">
+        <div style="position:absolute; width:min(400px,94%); aspect-ratio:1/1; border-radius:50%; background:radial-gradient(circle at 50% 60%, rgba(23,163,212,.35), rgba(23,163,212,0) 65%); filter:blur(12px);"></div>
+        <div style="position:relative; width:min(340px,82%); aspect-ratio:1/1; border-radius:50%; background:repeating-radial-gradient(circle at 50% 50%, #0b0c0f 0 2px, #1b1d22 2.4px 4px); box-shadow:0 34px 70px -22px rgba(4,30,45,.7), inset 0 0 0 1px #000; animation:spin 16s linear infinite;">
+          <div style="position:absolute; inset:0; border-radius:50%; background:linear-gradient(125deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 62%, rgba(160,230,255,.22) 100%);"></div>
+          <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:38%; height:38%; border-radius:50%; background:radial-gradient(circle at 38% 30%, #ffe9a8, #e0a33e 62%, #b57d24 100%); box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 1px 2px rgba(255,255,255,.8); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#3a2708;">
+            <div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:clamp(22px,3.6vw,34px); line-height:1;">{{ total }}</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:8.5px; letter-spacing:.1em; text-transform:uppercase; margin-top:5px;">Álbuns catalogados</div>
+          </div>
+          <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:14px; height:14px; border-radius:50%; background:#0b0c0f; box-shadow:0 0 0 2px #050608;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="max-width:1180px; margin:40px auto 0; padding:0 clamp(16px,4vw,28px);">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px;">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <div style="padding:16px 18px 14px; border-radius:18px; background:var(--panel); border:1px solid var(--edge); box-shadow:0 16px 34px -22px rgba(6,40,55,.6), inset 0 1px 0 var(--gloss); backdrop-filter:blur(14px) saturate(1.3);">
+            <div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:clamp(20px,3vw,26px); line-height:1.15; color:var(--ink);">{{ s.v }}</div>
+            <div style="margin-top:7px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--faint);">{{ s.l }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </header>
+
+  <section style="position:relative; padding:8px 0 20px;">
+    <div style="max-width:1180px; margin:0 auto; padding:0 clamp(16px,4vw,28px); display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+      <h2 style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:clamp(24px,4vw,30px); margin:0; color:var(--ink);">O topo da lista</h2>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint);">Arraste para o lado →</div>
+    </div>
+    <div style="display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:16px clamp(16px,4vw,28px) 22px; max-width:1180px; margin:0 auto; -webkit-overflow-scrolling:touch;">
+      <sc-for list="{{ topTen }}" as="t" hint-placeholder-count="6">
+        <div onClick="{{ t.open }}" style="flex:none; width:clamp(160px,42vw,208px); scroll-snap-align:start; cursor:pointer;">
+          <div style="position:relative; aspect-ratio:1/1; border-radius:18px; overflow:hidden; box-shadow:0 20px 34px -20px rgba(4,30,45,.85); border:1px solid var(--edge);">
+            <div style="{{ t.art }}"></div>
+            <sc-if value="{{ t.hasCover }}" hint-placeholder-val="{{ false }}">
+              <img src="{{ t.coverUrl }}" loading="lazy" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
+            </sc-if>
+            <div style="position:absolute; inset:0; background:linear-gradient(150deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.06) 40%, rgba(0,0,0,.28) 100%);"></div>
+            <div style="position:absolute; top:10px; left:11px; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:26px; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.5);">{{ t.rank }}</div>
+            <div style="position:absolute; left:12px; right:12px; bottom:11px; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:17px; line-height:1.15; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55);">{{ t.title }}</div>
+          </div>
+          <div style="margin-top:9px; font-size:13px; color:var(--dim);">{{ t.artist }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section id="painel" style="position:relative; padding:clamp(30px,5vw,54px) 0 10px; scroll-margin-top:70px;">
+    <div style="max-width:1180px; margin:0 auto; padding:0 clamp(16px,4vw,28px);">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent);">Painel</div>
+      <h2 style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:clamp(28px,5vw,38px); margin:8px 0 6px; color:var(--ink);">Panorama da lista</h2>
+      <p style="color:var(--dim); max-width:52ch; margin:0 0 24px; font-size:15px; line-height:1.6;">Como os álbuns se distribuem no tempo, quais gêneros e artistas dominam o ranking, e o formato dos lançamentos.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-bottom:16px;">
+        <div style="padding:20px 20px 14px; border-radius:22px; background:var(--panel); border:1px solid var(--edge); box-shadow:0 24px 48px -28px rgba(6,40,55,.65), inset 0 1px 0 var(--gloss); backdrop-filter:blur(16px) saturate(1.3); min-width:0;">
+          <h3 style="margin:0 0 3px; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:20px; color:var(--ink);">Álbuns por década</h3>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--faint); margin-bottom:14px;">Quantidade de discos no ranking, por década de lançamento</div>
+          <div style="position:relative; height:clamp(220px,32vw,280px);"><canvas id="chartDecade"></canvas></div>
+        </div>
+        <div style="padding:20px 20px 14px; border-radius:22px; background:var(--panel); border:1px solid var(--edge); box-shadow:0 24px 48px -28px rgba(6,40,55,.65), inset 0 1px 0 var(--gloss); backdrop-filter:blur(16px) saturate(1.3); min-width:0;">
+          <h3 style="margin:0 0 3px; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:20px; color:var(--ink);">Distribuição de notas</h3>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--faint); margin-bottom:14px;">Nota geral (agrupada em faixas de 0.05)</div>
+          <div style="position:relative; height:clamp(220px,32vw,280px);"><canvas id="chartRating"></canvas></div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-bottom:16px;">
+        <div style="padding:20px 20px 14px; border-radius:22px; background:var(--panel); border:1px solid var(--edge); box-shadow:0 24px 48px -28px rgba(6,40,55,.65), inset 0 1px 0 var(--gloss); backdrop-filter:blur(16px) saturate(1.3); min-width:0;">
+          <h3 style="margin:0 0 3px; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:20px; color:var(--ink);">Gêneros mais frequentes</h3>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--faint); margin-bottom:14px;">Somando gêneros principais e secundários</div>
+          <div style="position:relative; height:clamp(300px,42vw,360px);"><canvas id="chartGenre"></canvas></div>
+        </div>
+        <div style="padding:20px 20px 14px; border-radius:22px; background:var(--panel); border:1px solid var(--edge); box-shadow:0 24px 48px -28px rgba(6,40,55,.65), inset 0 1px 0 var(--gloss); backdrop-filter:blur(16px) saturate(1.3); min-width:0;">
+          <h3 style="margin:0 0 3px; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:20px; color:var(--ink);">Artistas com mais álbuns na lista</h3>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--faint); margin-bottom:14px;">Top 12 por número de entradas</div>
+          <div style="position:relative; height:clamp(300px,42vw,360px);"><canvas id="chartArtist"></canvas></div>
+        </div>
+      </div>
+
+      <div style="padding:20px; border-radius:22px; background:var(--panel); border:1px solid var(--edge); box-shadow:0 24px 48px -28px rgba(6,40,55,.65), inset 0 1px 0 var(--gloss); backdrop-filter:blur(16px) saturate(1.3);">
+        <h3 style="margin:0 0 3px; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:20px; color:var(--ink);">Formato do lançamento</h3>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--faint); margin-bottom:16px;">Categorias não são exclusivas entre si — um álbum pode ser, por exemplo, "ao vivo" e "arquivo" ao mesmo tempo</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;">
+          <sc-for list="{{ typeCards }}" as="t" hint-placeholder-count="5">
+            <div style="padding:14px 16px; border-radius:16px; background:var(--gel); border:1px solid var(--edge); box-shadow:inset 0 1px 0 var(--gloss), 0 8px 18px -14px rgba(6,40,55,.6);">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--faint);">{{ t.l }}</div>
+              <div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:26px; color:var(--ink); margin-top:4px;">{{ t.n }}<small style="font-size:11.5px; color:var(--faint); font-family:'JetBrains Mono',monospace; margin-left:7px;">{{ t.p }}</small></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="explorar" style="position:relative; padding:clamp(30px,5vw,52px) 0 90px; scroll-margin-top:70px;">
+    <div style="max-width:1180px; margin:0 auto; padding:0 clamp(16px,4vw,28px);">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent);">Garimpar</div>
+      <h2 style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:clamp(28px,5vw,38px); margin:8px 0 6px; color:var(--ink);">Explore a lista</h2>
+      <p style="color:var(--dim); font-size:15px; max-width:60ch; margin:0 0 22px; line-height:1.6;">Busque por título ou artista, filtre por gênero, década, nota mínima e formato de lançamento. Toque em ♥ para guardar um disco na sua estante.</p>
+
+      <div style="position:sticky; top:58px; z-index:60; padding:16px; margin-bottom:18px; border-radius:22px; background:var(--panelStrong); border:1px solid var(--edge); box-shadow:0 26px 50px -30px rgba(6,40,55,.75), inset 0 1px 0 var(--gloss); backdrop-filter:blur(22px) saturate(1.5);">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <input type="text" value="{{ q }}" onChange="{{ onSearch }}" placeholder="Buscar álbum ou artista…" style="flex:1 1 220px; min-width:0; box-sizing:border-box; background:var(--field); border:1px solid var(--edge2); color:var(--ink); padding:12px 16px; font-family:inherit; font-size:15px; border-radius:999px; box-shadow:inset 0 2px 4px rgba(6,40,55,.14); outline:none;">
+          <button onClick="{{ toggleFilters }}" style="{{ filtersBtnStyle }}">{{ filtersLabel }}</button>
+          <button onClick="{{ toggleView }}" style="{{ viewBtnStyle }}">{{ viewLabel }}</button>
+          <button onClick="{{ toggleFavOnly }}" style="{{ favBtnStyle }}">{{ favLabel }}</button>
+        </div>
+
+        <sc-if value="{{ filtersOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px 20px; margin-top:16px; padding-top:16px; border-top:1px solid var(--edge);">
+            <div data-genre-box="1" style="position:relative; min-width:0;">
+              <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); margin-bottom:8px;">Gênero</label>
+              <input type="text" value="{{ genreQ }}" onChange="{{ onGenreQ }}" onFocus="{{ openDd }}" placeholder="Digite para buscar…" autocomplete="off" style="width:100%; box-sizing:border-box; background:var(--field); border:1px solid var(--edge2); color:var(--ink); padding:11px 14px; font-family:inherit; font-size:14px; border-radius:999px; box-shadow:inset 0 2px 4px rgba(6,40,55,.14); outline:none;">
+              <sc-if value="{{ ddOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute; top:calc(100% + 6px); left:0; right:0; max-height:240px; overflow:auto; background:var(--ddbg); backdrop-filter:blur(18px) saturate(1.4); border:1px solid var(--edge); border-radius:16px; box-shadow:0 24px 44px -20px rgba(6,40,55,.6); z-index:80; padding:6px;">
+                  <sc-for list="{{ ddItems }}" as="d" hint-placeholder-count="6">
+                    <div onClick="{{ d.pick }}" style="padding:9px 12px; font-size:13px; cursor:pointer; display:flex; justify-content:space-between; gap:10px; border-radius:10px; color:var(--ink); background:transparent;" style-hover="background:var(--hover);">
+                      <span>{{ d.g }}</span><span style="color:var(--faint); font-family:'JetBrains Mono',monospace; font-size:11px;">{{ d.c }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:9px;">
+                <sc-for list="{{ chips }}" as="c" hint-placeholder-count="0">
+                  <span style="display:flex; align-items:center; gap:7px; background:linear-gradient(180deg,#9fe4fa,#1c9dcd); border:1px solid rgba(255,255,255,.6); color:#05323f; padding:5px 6px 5px 11px; font-size:11.5px; border-radius:999px; font-family:'JetBrains Mono',monospace; box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 6px 12px -8px rgba(6,40,55,.8);">
+                    {{ c.g }}
+                    <button onClick="{{ c.remove }}" style="background:rgba(255,255,255,.6); border:none; color:#05323f; cursor:pointer; font-size:12px; line-height:1; padding:3px 6px; border-radius:999px;">×</button>
+                  </span>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="min-width:0;">
+              <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); margin-bottom:8px;">Ordenar por</label>
+              <select value="{{ sort }}" onChange="{{ onSort }}" style="width:100%; box-sizing:border-box; background:var(--gel); border:1px solid var(--edge2); color:var(--ink); padding:11px 14px; font-family:inherit; font-size:14px; border-radius:999px; box-shadow:inset 0 1px 0 var(--gloss); outline:none;">
+                <option value="rank">Posição no ranking</option>
+                <option value="rating_desc">Maior nota</option>
+                <option value="rating_asc">Menor nota</option>
+                <option value="ratings_desc">Mais votos</option>
+                <option value="reviews_desc">Mais reviews</option>
+                <option value="year_desc">Mais recente</option>
+                <option value="year_asc">Mais antigo</option>
+                <option value="title_asc">Título (A–Z)</option>
+                <option value="artist_asc">Artista (A–Z)</option>
+              </select>
+              <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); margin:16px 0 8px;">Nota mínima</label>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <input type="range" min="3.5" max="4.4" step="0.01" value="{{ minRating }}" onChange="{{ onRange }}" style="flex:1; min-width:0; height:26px;">
+                <span style="font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--dim); min-width:36px; text-align:right;">{{ minRatingStr }}</span>
+              </div>
+            </div>
+
+            <div style="min-width:0;">
+              <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); margin-bottom:8px;">Década de lançamento</label>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <sc-for list="{{ decadeBtns }}" as="d" hint-placeholder-count="8">
+                  <button onClick="{{ d.toggle }}" style="{{ d.style }}">{{ d.label }}</button>
+                </sc-for>
+              </div>
+              <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); margin:16px 0 8px;">Formato</label>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <sc-for list="{{ typeBtns }}" as="t" hint-placeholder-count="4">
+                  <button onClick="{{ t.toggle }}" style="{{ t.style }}">{{ t.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:6px 0 18px; flex-wrap:wrap; gap:10px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--faint); border-bottom:1px solid var(--edge); padding-bottom:12px;">
+        <div><b style="color:var(--accent); font-size:13px;">{{ resultCount }}</b> álbuns encontrados · <span style="color:var(--dim);">{{ favCount }} na estante</span></div>
+        <button onClick="{{ clearAll }}" style="background:var(--gel); border:1px solid var(--edge2); color:var(--dim); padding:8px 14px; border-radius:999px; cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:11.5px; box-shadow:inset 0 1px 0 var(--gloss);">Limpar filtros</button>
+      </div>
+
+      <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(clamp(150px,44vw,270px),1fr)); gap:clamp(10px,2vw,16px);">
+          <sc-for list="{{ pageItems }}" as="a" hint-placeholder-count="8">
+            <div onClick="{{ a.open }}" style="position:relative; padding:12px; border-radius:20px; cursor:pointer; background:var(--panel); border:1px solid var(--edge); box-shadow:0 18px 36px -26px rgba(6,40,55,.75), inset 0 1px 0 var(--gloss); backdrop-filter:blur(12px) saturate(1.25); transition:transform .18s ease, box-shadow .18s ease; min-width:0;" style-hover="transform:translateY(-4px); box-shadow:0 30px 48px -26px rgba(6,40,55,.85), inset 0 1px 0 var(--gloss);">
+              <div style="position:relative; aspect-ratio:1/1; border-radius:14px; overflow:hidden; box-shadow:0 10px 22px -14px rgba(6,40,55,.9); margin-bottom:12px;">
+                <div style="{{ a.art }}"></div>
+                <sc-if value="{{ a.hasCover }}" hint-placeholder-val="{{ false }}">
+                  <img src="{{ a.coverUrl }}" loading="lazy" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
+                </sc-if>
+                <div style="position:absolute; inset:0; background:linear-gradient(140deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.07) 38%, rgba(0,0,0,.22) 100%);"></div>
+                <div style="position:absolute; left:11px; bottom:10px; right:52px; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:clamp(15px,3.4vw,19px); line-height:1.15; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.5);">{{ a.title }}</div>
+                <div style="position:absolute; top:9px; left:10px; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:rgba(255,255,255,.95); background:rgba(0,0,0,.3); backdrop-filter:blur(6px); padding:3px 8px; border-radius:999px;">#{{ a.rank }}</div>
+                <div style="position:absolute; top:9px; right:10px; display:flex; gap:4px; align-items:center;">
+                  <sc-for list="{{ a.dots }}" as="d" hint-placeholder-count="0">
+                    <span style="{{ d.style }}"></span>
+                  </sc-for>
+                </div>
+                <button onClick="{{ a.fav }}" style="{{ a.favStyle }}">♥</button>
+              </div>
+              <div style="font-size:14px; font-weight:600; color:var(--ink); line-height:1.25;">{{ a.artist }}</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px;">
+                <span style="font-family:'JetBrains Mono',monospace; color:var(--gold); font-size:13px; font-weight:700;">★ {{ a.ratingStr }}</span>
+                <span style="font-family:'JetBrains Mono',monospace; color:var(--faint); font-size:11px;">{{ a.dateStr }}</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:10px;">
+                <sc-for list="{{ a.genres }}" as="g" hint-placeholder-count="2">
+                  <span style="font-size:10px; font-family:'JetBrains Mono',monospace; color:var(--dim); background:var(--gel); padding:3px 8px; border-radius:999px; border:1px solid var(--edge2);">{{ g }}</span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <sc-for list="{{ pageItems }}" as="a" hint-placeholder-count="8">
+            <div onClick="{{ a.open }}" style="display:flex; align-items:center; gap:14px; padding:10px 14px 10px 10px; border-radius:16px; cursor:pointer; background:var(--panel); border:1px solid var(--edge); box-shadow:inset 0 1px 0 var(--gloss), 0 10px 24px -22px rgba(6,40,55,.8); transition:transform .15s ease;" style-hover="transform:translateX(3px);">
+              <div style="position:relative; width:56px; height:56px; flex:none; border-radius:12px; overflow:hidden; box-shadow:0 8px 16px -10px rgba(6,40,55,.9);">
+                <div style="{{ a.art }}"></div>
+                <sc-if value="{{ a.hasCover }}" hint-placeholder-val="{{ false }}">
+                  <img src="{{ a.coverUrl }}" loading="lazy" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
+                </sc-if>
+                <div style="position:absolute; inset:0; background:linear-gradient(140deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.05) 45%, rgba(0,0,0,.15) 100%);"></div>
+              </div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:18px; color:var(--ink); line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ a.title }}</div>
+                <div style="font-size:12.5px; color:var(--dim); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ a.artist }} · {{ a.dateStr }}</div>
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--faint); flex:none;">#{{ a.rank }}</div>
+              <div style="font-family:'JetBrains Mono',monospace; color:var(--gold); font-size:13px; font-weight:700; flex:none;">★ {{ a.ratingStr }}</div>
+              <button onClick="{{ a.fav }}" style="{{ a.favStyleFlat }}">♥</button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="text-align:center; padding:60px 20px; color:var(--faint); font-family:'JetBrains Mono',monospace; font-size:13px;">Nenhum álbum bate com esses filtros. Tente afrouxar algo.</div>
+      </sc-if>
+
+      <div style="display:flex; justify-content:center; align-items:center; gap:14px; margin-top:32px; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--dim); flex-wrap:wrap;">
+        <button onClick="{{ prevPage }}" style="background:var(--gel); border:1px solid var(--edge2); color:var(--ink); padding:11px 20px; cursor:pointer; border-radius:999px; box-shadow:inset 0 1px 0 var(--gloss), 0 8px 16px -12px rgba(6,40,55,.8); min-height:44px;">← Anterior</button>
+        <span>{{ pageInfo }}</span>
+        <button onClick="{{ nextPage }}" style="background:var(--gel); border:1px solid var(--edge2); color:var(--ink); padding:11px 20px; cursor:pointer; border-radius:999px; box-shadow:inset 0 1px 0 var(--gloss), 0 8px 16px -12px rgba(6,40,55,.8); min-height:44px;">Próxima →</button>
+      </div>
+    </div>
+  </section>
+
+  <footer style="position:relative; padding:30px 0 54px; border-top:1px solid var(--edge);">
+    <div style="max-width:1180px; margin:0 auto; padding:0 clamp(16px,4vw,28px);">
+      <p style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--faint); text-align:center; line-height:1.85;">Catálogo interativo gerado a partir de uma planilha exportada de uma lista pública de melhores álbuns.<br>Gêneros concatenados foram separados automaticamente; formatos de lançamento seguem as sinalizações presentes na fonte.</p>
+    </div>
+  </footer>
+
+  <sc-if value="{{ sel }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeModal }}" style="position:fixed; inset:0; background:var(--scrim); backdrop-filter:blur(12px) saturate(1.3); display:flex; align-items:flex-end; justify-content:center; z-index:300; padding:0;">
+      <div onClick="{{ stop }}" style="position:relative; max-width:560px; width:100%; padding:22px clamp(18px,5vw,26px) 30px; border-radius:26px 26px 0 0; background:var(--sheet); border:1px solid var(--edge); box-shadow:0 -20px 80px -30px rgba(4,30,45,.9), inset 0 1px 0 var(--gloss); max-height:92vh; overflow:auto; margin:auto 0 0;">
+        <div style="width:44px; height:5px; border-radius:999px; background:var(--edge2); margin:0 auto 16px;"></div>
+        <button onClick="{{ closeModal }}" style="position:absolute; top:20px; right:18px; width:36px; height:36px; border-radius:50%; background:var(--gel); border:1px solid var(--edge2); color:var(--dim); font-size:17px; cursor:pointer; line-height:1;">×</button>
+        <div style="display:flex; gap:16px; align-items:center; margin-bottom:18px; flex-wrap:wrap;">
+          <div style="position:relative; width:104px; height:104px; flex:none; border-radius:18px; overflow:hidden; box-shadow:0 14px 26px -16px rgba(6,40,55,.9);">
+            <div style="{{ sel.art }}"></div>
+            <sc-if value="{{ sel.hasCover }}" hint-placeholder-val="{{ false }}">
+              <img src="{{ sel.coverUrl }}" loading="lazy" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
+            </sc-if>
+            <div style="position:absolute; inset:0; background:linear-gradient(140deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.06) 40%, rgba(0,0,0,.2) 100%);"></div>
+          </div>
+          <div style="min-width:180px; flex:1;">
+            <div style="font-family:'JetBrains Mono',monospace; color:var(--accent); font-size:11.5px; letter-spacing:.08em;">#{{ sel.rank }} NO RANKING</div>
+            <h3 style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:clamp(24px,6vw,30px); margin:6px 0 2px; color:var(--ink); line-height:1.1;">{{ sel.title }}</h3>
+            <div style="color:var(--dim); font-size:14.5px;">{{ sel.sub }}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;">
+          <button onClick="{{ sel.fav }}" style="{{ sel.favStyle }}">{{ sel.favLabel }}</button>
+          <button onClick="{{ prevAlbum }}" style="background:var(--gel); border:1px solid var(--edge2); color:var(--ink); padding:11px 16px; border-radius:999px; cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:12px; min-height:44px; box-shadow:inset 0 1px 0 var(--gloss);">← Anterior</button>
+          <button onClick="{{ nextAlbum }}" style="background:var(--gel); border:1px solid var(--edge2); color:var(--ink); padding:11px 16px; border-radius:999px; cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:12px; min-height:44px; box-shadow:inset 0 1px 0 var(--gloss);">Próximo →</button>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin-bottom:16px;">
+          <sc-for list="{{ sel.stats }}" as="s" hint-placeholder-count="4">
+            <div style="background:var(--gel); border:1px solid var(--edge); padding:11px 13px; border-radius:14px; box-shadow:inset 0 1px 0 var(--gloss);">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; color:var(--faint); letter-spacing:.06em;">{{ s.l }}</div>
+              <div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,sans-serif; font-weight:600; letter-spacing:-.022em; font-size:21px; margin-top:3px; color:var(--ink);">{{ s.v }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; color:var(--faint); letter-spacing:.08em; margin:14px 0 7px;">Gêneros principais</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <sc-for list="{{ sel.main }}" as="g" hint-placeholder-count="2">
+            <span style="font-size:11.5px; font-family:'JetBrains Mono',monospace; color:var(--ink); background:var(--gel); padding:5px 11px; border-radius:999px; border:1px solid var(--edge2);">{{ g }}</span>
+          </sc-for>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; color:var(--faint); letter-spacing:.08em; margin:14px 0 7px;">Gêneros secundários</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <sc-for list="{{ sel.secondary }}" as="g" hint-placeholder-count="2">
+            <span style="font-size:11.5px; font-family:'JetBrains Mono',monospace; color:var(--ink); background:var(--gel); padding:5px 11px; border-radius:999px; border:1px solid var(--edge2);">{{ g }}</span>
+          </sc-for>
+        </div>
+        <div style="margin-top:18px; display:flex; gap:8px; flex-wrap:wrap;">
+          <sc-for list="{{ sel.flags }}" as="f" hint-placeholder-count="1">
+            <span style="font-size:11px; font-family:'JetBrains Mono',monospace; padding:6px 12px; border-radius:999px; border:1px solid var(--edge2); color:var(--dim); background:var(--gel);">{{ f }}</span>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;perPage&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:24,&quot;min&quot;:12,&quot;max&quot;:60,&quot;step&quot;:12,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Catálogo&quot;},&quot;defaultSort&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;rank&quot;,&quot;options&quot;:[&quot;rank&quot;,&quot;rating_desc&quot;,&quot;ratings_desc&quot;,&quot;year_desc&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Catálogo&quot;},&quot;grain&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Textura&quot;}}">
+class Component extends DCLogic {
+  state = { ready:false, theme:'light', q:'', genres:[], decades:[], minRating:3.5, types:[], sort:null, page:1, genreQ:'', ddOpen:false, sel:null, favs:[], favOnly:false, view:'grid', filtersOpen:false };
+
+  // ---------- CAPAS REAIS (iTunes Search API) ----------
+  // API pública, sem chave, mas com limite de ~20 chamadas/min por IP.
+  // Só busca capas dos álbuns realmente renderizados na tela (topo, página
+  // atual, modal aberto) — nunca as ~4000 de uma vez — enfileira respeitando
+  // o limite, e guarda o resultado em localStorage entre visitas.
+  static coverEngine = (function(){
+    const LS_KEY = 'aeroCoverCache_v1';
+    let cache = {};
+    try{ cache = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); }catch(e){ cache = {}; }
+    const requested = new Set();
+    let persistTimer = null;
+    function persist(){
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(()=>{
+        try{ localStorage.setItem(LS_KEY, JSON.stringify(cache)); }catch(e){ /* bloqueado/sem quota, ignora */ }
+      }, 400);
+    }
+    const MAX_PER_WINDOW = 17; // margem de segurança abaixo do limite ~20/min da Apple
+    const WINDOW_MS = 60000;
+    let callTimes = [];
+    const queue = [];
+    let ticking = false;
+    function canCallNow(){ const now=Date.now(); callTimes=callTimes.filter(t=>now-t<WINDOW_MS); return callTimes.length<MAX_PER_WINDOW; }
+    function tick(){
+      if(ticking) return;
+      ticking = true;
+      const step = ()=>{
+        if(queue.length===0){ ticking=false; return; }
+        if(!canCallNow()){ setTimeout(step, 2000); return; }
+        const job = queue.shift();
+        callTimes.push(Date.now());
+        runFetch(job).finally(()=> setTimeout(step, 250));
+      };
+      step();
+    }
+    async function runFetch(job){
+      const term = encodeURIComponent(job.artist + ' ' + job.title);
+      const url = `https://itunes.apple.com/search?term=${term}&entity=album&limit=1`;
+      try{
+        const res = await fetch(url);
+        if(!res.ok) throw new Error('http '+res.status);
+        const data = await res.json();
+        let coverUrl = null;
+        if(data.results && data.results[0] && data.results[0].artworkUrl100){
+          coverUrl = data.results[0].artworkUrl100.replace('100x100bb.jpg','600x600bb.jpg');
+        }
+        cache[job.k] = coverUrl; // null = buscado e não encontrado
+        persist();
+        job.onResolve && job.onResolve();
+      }catch(err){
+        requested.delete(job.k); // falha de rede/rate-limit: permite tentar de novo depois
+        job.onResolve && job.onResolve();
+      }
+    }
+    function get(rank, artist, title, onResolve){
+      const k = String(rank);
+      if(Object.prototype.hasOwnProperty.call(cache, k)) return cache[k];
+      if(!requested.has(k)){
+        requested.add(k);
+        queue.push({k, artist, title, onResolve});
+        tick();
+      }
+      return undefined; // ainda não se sabe (pendente na fila)
+    }
+    return { get };
+  })();
+
+  cover(a){
+    const url = Component.coverEngine.get(a.rank, a.artist, a.title, ()=> this.forceUpdate());
+    return { coverUrl: url || '', hasCover: !!url };
+  }
+
+  componentDidMount(){
+    let theme = 'light', favs = [];
+    try{
+      theme = localStorage.getItem('aero-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      favs = JSON.parse(localStorage.getItem('aero-favs') || '[]');
+    }catch(e){}
+    this.setState({ theme, favs: Array.isArray(favs) ? favs : [] });
+    this._doc = (e)=>{ if(this.state.ddOpen && (!e.target.closest || !e.target.closest('[data-genre-box]'))) this.setState({ddOpen:false}); };
+    this._key = (e)=>{ if(e.key==='Escape') this.setState({sel:null}); if(this.state.sel && e.key==='ArrowRight') this.step(1); if(this.state.sel && e.key==='ArrowLeft') this.step(-1); };
+    document.addEventListener('click', this._doc);
+    document.addEventListener('keydown', this._key);
+    this.waitData();
+  }
+  componentWillUnmount(){ document.removeEventListener('click', this._doc); document.removeEventListener('keydown', this._key); }
+
+  waitData(){
+    if(window.ALBUMS && window.Chart){ this.prep(); this.setState({ready:true}, ()=>requestAnimationFrame(()=>this.charts())); }
+    else setTimeout(()=>this.waitData(), 100);
+  }
+
+  prep(){
+    const A = window.ALBUMS;
+    this.A = A;
+    this.decadesAll = [...new Set(A.map(a=>a.decade).filter(Boolean))].sort((a,b)=>a-b);
+    this.artistCount = {}; A.forEach(a=>{ this.artistCount[a.artist]=(this.artistCount[a.artist]||0)+1; });
+    this.genreCount = {}; A.forEach(a=> a.all_genres.forEach(g=> this.genreCount[g]=(this.genreCount[g]||0)+1 ));
+    this.genresSorted = Object.entries(this.genreCount).sort((a,b)=>b[1]-a[1]);
+  }
+
+  dark(){ return this.state.theme === 'dark'; }
+
+  tokens(){
+    const d = this.dark();
+    return d ? {
+      sky:'linear-gradient(180deg,#04141d 0%,#08222f 24%,#0a1d26 52%,#12161a 78%,#161314 100%)',
+      panel:'linear-gradient(180deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.05) 55%, rgba(120,200,225,.05) 100%)',
+      panelStrong:'linear-gradient(180deg, rgba(16,42,55,.9) 0%, rgba(12,32,42,.82) 100%)',
+      sheet:'linear-gradient(180deg, rgba(18,44,57,.97) 0%, rgba(10,26,34,.96) 100%)',
+      ddbg:'rgba(13,36,47,.94)', navbg:'rgba(8,26,35,.72)', scrim:'rgba(2,12,18,.6)',
+      gel:'linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.05))',
+      field:'linear-gradient(180deg, rgba(0,0,0,.28), rgba(255,255,255,.05))',
+      edge:'rgba(255,255,255,.14)', edge2:'rgba(255,255,255,.2)', gloss:'rgba(255,255,255,.22)',
+      hover:'rgba(255,255,255,.12)',
+      ink:'#e9f5fa', dim:'#a5c3cf', faint:'#7897a3', accent:'#54d3f6', gold:'#f0bb56',
+      accentgrad:'linear-gradient(180deg,#7fe6ff,#2aa9d6)',
+      blob1:'radial-gradient(circle at 34% 30%, rgba(90,200,240,.28), rgba(90,200,240,.06) 55%, rgba(0,0,0,0) 72%)',
+      blob2:'radial-gradient(circle at 40% 34%, rgba(110,230,190,.24), rgba(60,170,210,.07) 58%, rgba(0,0,0,0) 74%)',
+      hshadow:'0 2px 24px rgba(40,180,220,.25)', grainop:'.13', grainmode:'overlay'
+    } : {
+      sky:'linear-gradient(180deg,#7fcdec 0%,#bfe6f6 22%,#dff1f1 48%,#f2efe4 78%,#efe6d6 100%)',
+      panel:'linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.68) 52%, rgba(230,246,251,.62) 100%)',
+      panelStrong:'linear-gradient(180deg, rgba(255,255,255,.93) 0%, rgba(255,255,255,.78) 55%, rgba(226,244,250,.75) 100%)',
+      sheet:'linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(233,247,252,.95) 100%)',
+      ddbg:'rgba(255,255,255,.94)', navbg:'rgba(255,255,255,.62)', scrim:'rgba(10,45,60,.4)',
+      gel:'linear-gradient(180deg,#ffffff,#e6f2f8)',
+      field:'linear-gradient(180deg, rgba(240,250,254,.95), #fff)',
+      edge:'rgba(255,255,255,.95)', edge2:'rgba(23,120,155,.26)', gloss:'#ffffff',
+      hover:'#d9f1fb',
+      ink:'#11313d', dim:'#4a6d7b', faint:'#7b929c', accent:'#0e8fbd', gold:'#c98a1c',
+      accentgrad:'linear-gradient(180deg,#1fb6e0,#0d7ca4)',
+      blob1:'radial-gradient(circle at 34% 30%, rgba(255,255,255,.85), rgba(255,255,255,.12) 55%, rgba(255,255,255,0) 70%)',
+      blob2:'radial-gradient(circle at 40% 34%, rgba(190,245,220,.8), rgba(140,215,240,.18) 58%, rgba(255,255,255,0) 72%)',
+      hshadow:'0 1px 0 rgba(255,255,255,.7)', grainop:'.09', grainmode:'multiply'
+    };
+  }
+
+  art(a){
+    let h = 0; const s = (a.title||'') + (a.artist||'');
+    for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) % 360;
+    const h2 = (h + 42) % 360;
+    const l = this.dark() ? [54,36,20] : [62,44,26];
+    return 'position:absolute; inset:0; background:linear-gradient(150deg, hsl('+h+' 72% '+l[0]+'%) 0%, hsl('+h2+' 66% '+l[1]+'%) 58%, hsl('+((h2+30)%360)+' 55% '+l[2]+'%) 100%);';
+  }
+
+  charts(){
+    const A = this.A, C = window.Chart, d = this.dark();
+    if(this._charts) this._charts.forEach(c=>c.destroy());
+    this._charts = [];
+    C.defaults.color = d ? '#8fb0bd' : '#5b7c8a';
+    C.defaults.font.family = "'JetBrains Mono', monospace";
+    C.defaults.font.size = 11;
+    const grid = d ? 'rgba(255,255,255,0.09)' : 'rgba(12,62,84,0.10)';
+    const el = id => document.getElementById(id);
+    const gY = (ctx,c1,c2)=>{ const g=ctx.createLinearGradient(0,0,0,300); g.addColorStop(0,c1); g.addColorStop(1,c2); return g; };
+    const gX = (ctx,c1,c2)=>{ const g=ctx.createLinearGradient(0,0,520,0); g.addColorStop(0,c1); g.addColorStop(1,c2); return g; };
+    const mk = (c,cfg)=>{ if(c) this._charts.push(new C(c,cfg)); };
+
+    const dCounts = this.decadesAll.map(x=>A.filter(a=>a.decade===x).length);
+    let c = el('chartDecade');
+    mk(c, { type:'bar', data:{ labels:this.decadesAll.map(x=>x+'s'), datasets:[{ data:dCounts, backgroundColor: c && gY(c.getContext('2d'), d?'#7ae4ff':'#63d5f4', d?'#1a7fa5':'#0f7fa8'), borderRadius:8, maxBarThickness:34 }]},
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:x=>x.raw+' álbuns'}}}, scales:{ x:{grid:{display:false}}, y:{grid:{color:grid}, beginAtZero:true} } } });
+
+    const bins = {}, step = 0.05;
+    A.forEach(a=>{ if(a.rating==null) return; const b=(Math.round(a.rating/step)*step).toFixed(2); bins[b]=(bins[b]||0)+1; });
+    const keys = Object.keys(bins).sort((a,b)=>parseFloat(a)-parseFloat(b));
+    c = el('chartRating');
+    mk(c, { type:'bar', data:{ labels:keys, datasets:[{ data:keys.map(k=>bins[k]), backgroundColor: c && gY(c.getContext('2d'), '#f5cf76', d?'#c08320':'#d18b1e'), borderRadius:6 }]},
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:x=>x.raw+' álbuns'}}}, scales:{ x:{grid:{display:false}, ticks:{maxRotation:90, minRotation:90, autoSkip:true, maxTicksLimit:14}}, y:{grid:{color:grid}} } } });
+
+    const topG = this.genresSorted.slice(0,14).reverse();
+    c = el('chartGenre');
+    mk(c, { type:'bar', data:{ labels:topG.map(g=>g[0]), datasets:[{ data:topG.map(g=>g[1]), backgroundColor: c && gX(c.getContext('2d'), '#b3ea7a', d?'#2fae86':'#2f9f7a'), borderRadius:8 }]},
+      options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:grid}}, y:{grid:{display:false}, ticks:{font:{size:10.5}}} } } });
+
+    const topA = Object.entries(this.artistCount).filter(e=>e[0]!=='Various Artists').sort((a,b)=>b[1]-a[1]).slice(0,12).reverse();
+    c = el('chartArtist');
+    mk(c, { type:'bar', data:{ labels:topA.map(g=>g[0]), datasets:[{ data:topA.map(g=>g[1]), backgroundColor: c && gX(c.getContext('2d'), '#8fdff7', d?'#177fa8':'#0e6f95'), borderRadius:8 }]},
+      options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:grid}}, y:{grid:{display:false}, ticks:{font:{size:10.5}}} } } });
+  }
+
+  pill(on){
+    const t = this.tokens();
+    const base = 'font-family:\'JetBrains Mono\',monospace; font-size:11.5px; padding:9px 14px; border-radius:999px; cursor:pointer; min-height:38px;';
+    return on
+      ? base + 'background:linear-gradient(180deg,#8fe0fa,#1c9dcd); border:1px solid rgba(255,255,255,.7); color:#052e3b; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 8px 16px -10px rgba(6,40,55,.9);'
+      : base + 'background:'+t.gel+'; border:1px solid '+t.edge2+'; color:'+t.dim+'; box-shadow:inset 0 1px 0 '+t.gloss+';';
+  }
+
+  favHeart(on, flat){
+    const t = this.tokens();
+    if(flat) return 'flex:none; width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:15px; line-height:1; border:1px solid '+t.edge2+'; background:'+(on?'linear-gradient(180deg,#ff9fb5,#e2456f)':t.gel)+'; color:'+(on?'#fff':t.faint)+';';
+    return 'position:absolute; bottom:9px; right:9px; width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:14px; line-height:1; border:1px solid rgba(255,255,255,.55); background:'+(on?'linear-gradient(180deg,#ff9fb5,#e2456f)':'rgba(0,0,0,.32)')+'; color:'+(on?'#fff':'rgba(255,255,255,.85)')+'; backdrop-filter:blur(6px); box-shadow:inset 0 1px 0 rgba(255,255,255,.4);';
+  }
+
+  toolBtn(on){
+    const t = this.tokens();
+    const base = 'flex:none; font-family:\'JetBrains Mono\',monospace; font-size:11.5px; padding:11px 15px; border-radius:999px; cursor:pointer; min-height:44px;';
+    return on
+      ? base + 'background:linear-gradient(180deg,#8fe0fa,#1c9dcd); border:1px solid rgba(255,255,255,.7); color:#052e3b; box-shadow:inset 0 1px 0 rgba(255,255,255,.9);'
+      : base + 'background:'+t.gel+'; border:1px solid '+t.edge2+'; color:'+t.dim+'; box-shadow:inset 0 1px 0 '+t.gloss+';';
+  }
+
+  filtered(){
+    const s = this.state, gs = new Set(s.genres), ds = new Set(s.decades), fs = new Set(s.favs);
+    const q = s.q.trim().toLowerCase();
+    return this.A.filter(a=>{
+      if(q && !((a.title+' '+a.artist).toLowerCase().includes(q))) return false;
+      if(gs.size && !a.all_genres.some(g=>gs.has(g))) return false;
+      if(ds.size && !ds.has(a.decade)) return false;
+      if(a.rating!=null && a.rating < s.minRating) return false;
+      if(s.favOnly && !fs.has(a.rank)) return false;
+      for(const t of s.types){ if(!a[t]) return false; }
+      return true;
+    });
+  }
+
+  sortList(list){
+    const s = this.state.sort || this.props.defaultSort || 'rank';
+    const m = {
+      rank:(a,b)=>a.rank-b.rank, rating_desc:(a,b)=>(b.rating||0)-(a.rating||0), rating_asc:(a,b)=>(a.rating||0)-(b.rating||0),
+      ratings_desc:(a,b)=>b.num_ratings-a.num_ratings, reviews_desc:(a,b)=>b.num_reviews-a.num_reviews,
+      year_desc:(a,b)=>(b.year||0)-(a.year||0), year_asc:(a,b)=>(a.year||9999)-(b.year||9999),
+      title_asc:(a,b)=>a.title.localeCompare(b.title), artist_asc:(a,b)=>a.artist.localeCompare(b.artist)
+    };
+    return list.slice().sort(m[s]||m.rank);
+  }
+
+  dots(a){
+    const mk = bg => ({ style:'width:8px; height:8px; border-radius:50%; display:block; background:'+bg+'; box-shadow:inset 0 1px 1px rgba(255,255,255,.85), 0 0 6px rgba(0,0,0,.35);' });
+    const out = [];
+    if(a.is_live) out.push(mk('linear-gradient(180deg,#ffb08a,#c1552f)'));
+    if(a.is_archival) out.push(mk('linear-gradient(180deg,#a9e8dc,#2f9f7a)'));
+    if(a.is_soundtrack) out.push(mk('linear-gradient(180deg,#ffe3a1,#d99a2b)'));
+    return out;
+  }
+
+  set(patch){ this.setState(Object.assign({page:1}, patch)); }
+
+  toggleFav(rank, e){
+    if(e) e.stopPropagation();
+    const has = this.state.favs.includes(rank);
+    const favs = has ? this.state.favs.filter(x=>x!==rank) : [...this.state.favs, rank];
+    this.setState({favs});
+    try{ localStorage.setItem('aero-favs', JSON.stringify(favs)); }catch(err){}
+  }
+
+  step(dir){
+    if(!this.state.sel) return;
+    const list = this.sortList(this.filtered());
+    const i = list.findIndex(a=>a.rank===this.state.sel.rank);
+    if(i<0) return;
+    const n = list[(i+dir+list.length)%list.length];
+    this.setState({sel:n});
+  }
+
+  renderVals(){
+    const grain = this.props.grain ?? true;
+    const t = this.tokens();
+    const rootStyle = 'position:relative; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,\'Helvetica Neue\',Helvetica,sans-serif; color:'+t.ink+'; background:'+t.sky+'; overflow-x:hidden;'
+      + '--panel:'+t.panel+'; --panelStrong:'+t.panelStrong+'; --sheet:'+t.sheet+'; --ddbg:'+t.ddbg+'; --navbg:'+t.navbg+'; --scrim:'+t.scrim+'; --gel:'+t.gel+'; --field:'+t.field
+      + '; --edge:'+t.edge+'; --edge2:'+t.edge2+'; --gloss:'+t.gloss+'; --hover:'+t.hover+'; --ink:'+t.ink+'; --dim:'+t.dim+'; --faint:'+t.faint+'; --accent:'+t.accent+'; --gold:'+t.gold
+      + '; --accentgrad:'+t.accentgrad+'; --blob1:'+t.blob1+'; --blob2:'+t.blob2+'; --hshadow:'+t.hshadow+'; --grainop:'+t.grainop+'; --grainmode:'+t.grainmode+';';
+
+    const toggleTheme = ()=>{
+      const theme = this.dark() ? 'light' : 'dark';
+      try{ localStorage.setItem('aero-theme', theme); }catch(e){}
+      this.setState({theme}, ()=>{ if(this.state.ready) requestAnimationFrame(()=>this.charts()); });
+    };
+
+    const base = { rootStyle, grain, toggleTheme, themeLabel: this.dark() ? '☀︎ Claro' : '☾ Escuro' };
+
+    if(!this.state.ready) return Object.assign(base, { total:'—', stats:[], typeCards:[], decadeBtns:[], typeBtns:[], chips:[], ddItems:[], pageItems:[], topTen:[], sel:null, resultCount:'0', favCount:'0', pageInfo:'1 / 1', isEmpty:false, isGrid:true, isList:false, minRatingStr:'3.50', q:'', genreQ:'', ddOpen:false, filtersOpen:false, sort:'rank',
+      filtersLabel:'Filtros', viewLabel:'Lista', favLabel:'♥ Estante', filtersBtnStyle:this.toolBtn(false), viewBtnStyle:this.toolBtn(false), favBtnStyle:this.toolBtn(false) });
+
+    const A = this.A, s = this.state;
+    const perPage = this.props.perPage || 24;
+    const years = A.map(a=>a.year).filter(Boolean);
+    const topArtist = Object.entries(this.artistCount).sort((a,b)=>b[1]-a[1])[0];
+    const topGenre = this.genresSorted[0];
+    const avg = (A.reduce((x,a)=>x+(a.rating||0),0)/A.length).toFixed(2);
+    const favSet = new Set(s.favs);
+
+    let list = this.sortList(this.filtered());
+    const totalPages = Math.max(1, Math.ceil(list.length/perPage));
+    const page = Math.min(s.page, totalPages);
+    const items = list.slice((page-1)*perPage, (page-1)*perPage+perPage);
+    const pct = n => (n/A.length*100).toFixed(1)+'%';
+    const nf = n => (n||0).toLocaleString('pt-BR');
+
+    const sel = s.sel ? {
+      rank:s.sel.rank, title:s.sel.title, art:this.art(s.sel), ...this.cover(s.sel),
+      sub: s.sel.artist + (s.sel.date_display ? ' · '+s.sel.date_display : ''),
+      fav: (e)=>this.toggleFav(s.sel.rank, e),
+      favLabel: favSet.has(s.sel.rank) ? '♥ Na estante' : '♡ Guardar',
+      favStyle: this.toolBtn(favSet.has(s.sel.rank)),
+      stats: [
+        {l:'Nota geral', v:'★ '+(s.sel.rating!=null?s.sel.rating.toFixed(2):'—')},
+        {l:'Votos', v:nf(s.sel.num_ratings)},
+        {l:'Reviews', v:nf(s.sel.num_reviews)},
+        {l:'Década', v:(s.sel.decade? s.sel.decade+'s':'—')}
+      ],
+      main: s.sel.main_genres.length? s.sel.main_genres : ['—'],
+      secondary: s.sel.secondary_genres.length? s.sel.secondary_genres : ['—'],
+      flags: (()=>{ const f=[]; if(s.sel.is_live) f.push('Ao vivo'); if(s.sel.is_archival) f.push('Arquivo / relançamento'); if(s.sel.is_soundtrack) f.push('Trilha sonora'); if(s.sel.is_various_artists) f.push('Vários artistas'); return f.length? f : ['Álbum de estúdio']; })()
+    } : null;
+
+    const gq = s.genreQ.trim().toLowerCase();
+    const ddItems = (gq ? this.genresSorted.filter(g=>g[0].toLowerCase().includes(gq)) : this.genresSorted).slice(0,40)
+      .map(([g,c])=>({ g, c, pick:()=>this.setState({genres:[...new Set([...s.genres,g])], genreQ:'', ddOpen:false, page:1}) }));
+
+    const studioN = A.filter(a=>!a.is_live && !a.is_archival && !a.is_soundtrack).length;
+    const counts = [
+      ['Estúdio (sem flags)', studioN],
+      ['Ao vivo', A.filter(a=>a.is_live).length],
+      ['Arquivo / relançamento', A.filter(a=>a.is_archival).length],
+      ['Trilha sonora', A.filter(a=>a.is_soundtrack).length],
+      ['Vários artistas', A.filter(a=>a.is_various_artists).length]
+    ];
+
+    return Object.assign(base, {
+      total: A.length.toLocaleString('pt-BR'),
+      q: s.q, genreQ: s.genreQ, ddOpen: s.ddOpen, filtersOpen: s.filtersOpen,
+      sort: s.sort || this.props.defaultSort || 'rank',
+      minRating: s.minRating, minRatingStr: s.minRating.toFixed(2),
+      stats: [
+        {v: Math.min(...years)+'–'+Math.max(...years), l:'Período coberto'},
+        {v: avg, l:'Nota média'},
+        {v: topGenre[0], l:'Gênero mais comum ('+topGenre[1]+')'},
+        {v: topArtist[0], l:'Artista com mais entradas ('+topArtist[1]+')'}
+      ],
+      topTen: A.slice().sort((a,b)=>a.rank-b.rank).slice(0,12).map(a=>({
+        rank:a.rank, title:a.title, artist:a.artist, art:this.art(a), ...this.cover(a), open:()=>this.setState({sel:a})
+      })),
+      typeCards: counts.map(([l,n])=>({ l, n: nf(n), p: pct(n) })),
+      decadeBtns: this.decadesAll.map(d=>({
+        label: d+'s', style: this.pill(s.decades.includes(d)),
+        toggle: ()=> this.set({ decades: s.decades.includes(d) ? s.decades.filter(x=>x!==d) : [...s.decades, d] })
+      })),
+      typeBtns: [['is_live','● Ao vivo'],['is_archival','● Arquivo'],['is_soundtrack','● Trilha'],['is_various_artists','● Vários artistas']].map(([k,label])=>({
+        label, style: this.pill(s.types.includes(k)),
+        toggle: ()=> this.set({ types: s.types.includes(k) ? s.types.filter(x=>x!==k) : [...s.types, k] })
+      })),
+      chips: s.genres.map(g=>({ g, remove: ()=> this.set({ genres: s.genres.filter(x=>x!==g) }) })),
+      ddItems,
+      openDd: ()=> this.setState({ddOpen:true}),
+      onSearch: e => this.set({ q: e.target.value }),
+      onGenreQ: e => this.setState({ genreQ: e.target.value, ddOpen:true }),
+      onSort: e => this.set({ sort: e.target.value }),
+      onRange: e => this.set({ minRating: parseFloat(e.target.value) }),
+      clearAll: ()=> this.setState({ q:'', genres:[], decades:[], minRating:3.5, types:[], sort:'rank', page:1, genreQ:'', favOnly:false }),
+      toggleFilters: ()=> this.setState({filtersOpen: !s.filtersOpen}),
+      filtersLabel: s.filtersOpen ? 'Filtros ▲' : 'Filtros ▾',
+      filtersBtnStyle: this.toolBtn(s.filtersOpen),
+      toggleView: ()=> this.setState({view: s.view==='grid' ? 'list' : 'grid'}),
+      viewLabel: s.view==='grid' ? '☰ Lista' : '▦ Grade',
+      viewBtnStyle: this.toolBtn(false),
+      toggleFavOnly: ()=> this.set({favOnly: !s.favOnly}),
+      favLabel: '♥ Estante',
+      favBtnStyle: this.toolBtn(s.favOnly),
+      favCount: s.favs.length.toLocaleString('pt-BR'),
+      resultCount: list.length.toLocaleString('pt-BR'),
+      pageInfo: page+' / '+totalPages,
+      isEmpty: items.length===0,
+      isGrid: s.view==='grid' && items.length>0,
+      isList: s.view==='list' && items.length>0,
+      prevPage: ()=> this.setState({page: Math.max(1, page-1)}),
+      nextPage: ()=> this.setState({page: Math.min(totalPages, page+1)}),
+      prevAlbum: ()=> this.step(-1),
+      nextAlbum: ()=> this.step(1),
+      pageItems: items.map(a=>({
+        rank:a.rank, title:a.title, artist:a.artist, art:this.art(a), ...this.cover(a),
+        ratingStr: a.rating!=null? a.rating.toFixed(2):'—',
+        dateStr: a.date_display || '—',
+        genres: a.main_genres.slice(0,3),
+        dots: this.dots(a),
+        fav: (e)=>this.toggleFav(a.rank, e),
+        favStyle: this.favHeart(favSet.has(a.rank), false),
+        favStyleFlat: this.favHeart(favSet.has(a.rank), true),
+        open: ()=> this.setState({sel:a})
+      })),
+      sel,
+      stop: e => e.stopPropagation(),
+      closeModal: ()=> this.setState({sel:null})
+    });
+  }
+}
+
+</script>
+</body>
+</html>
