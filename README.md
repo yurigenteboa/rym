@@ -1,6 +1,6 @@
 # O Grande Catálogo
 
-Catálogo interativo dos álbuns mais bem avaliados da história da música — com filtros por gênero, década, nota e formato, painel de estatísticas e busca de capas reais.
+Catálogo interativo dos álbuns mais bem avaliados da história da música — com filtros por gênero, década, nota e formato, painel de estatísticas e capas reais.
 
 ## Rodando localmente
 
@@ -20,4 +20,11 @@ Depois abra <http://localhost:8000>.
 
 ## Capas
 
-As capas vêm da iTunes Search API, que é pública e não pede chave, mas limita a ~20 chamadas por minuto por IP. Por isso as capas são buscadas só para os álbuns visíveis na página atual, em fila, e ficam guardadas em `localStorage` entre visitas. Em navegação rápida por muitas páginas, algumas capas podem demorar a aparecer na primeira passada.
+As capas vêm do [MusicBrainz](https://musicbrainz.org) + [Cover Art Archive](https://coverartarchive.org), em duas etapas:
+
+1. Uma busca no MusicBrainz (`/ws/2/release-group`) resolve o MBID do álbum. Essa é a única etapa limitada: ~1 requisição por segundo por IP, então as buscas vão por fila.
+2. Com o MBID, a capa é uma URL direta do Cover Art Archive (`/release-group/<mbid>/front-500`), que não tem rate limit e entra direto na tag `<img>` — sem `fetch`, sem CORS.
+
+Álbuns sem capa no arquivo respondem 404, o `onError` da imagem dispara e o disco volta para o gradiente gerado a partir do nome. Os MBIDs resolvidos ficam em `localStorage`, então cada visitante busca cada álbum só uma vez.
+
+Só são buscados os álbuns visíveis (topo da lista, página atual, modal aberto) — nunca os ~4.000 de uma vez.
